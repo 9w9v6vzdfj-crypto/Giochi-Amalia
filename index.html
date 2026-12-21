@@ -818,6 +818,84 @@ const PAGES=[
    '<circle cx="214" cy="152" r="10"/>','<circle cx="232" cy="154" r="10"/>',STAR(150,288,15,6)],
   d:'<path d="M40 320q14-8 28 0M300 340q14-8 28 0M150 360q14-8 28 0M110 160q8-8 16 0q8-8 16 0"/>'}
 ];
+const f1=v=>v.toFixed(1),RAD=d=>d*Math.PI/180;
+const PETAL=(cx,cy,r0,r1,a,w)=>{a=RAD(a);const P=(r,o)=>f1(cx+r*Math.cos(a)-o*Math.sin(a))+' '+f1(cy+r*Math.sin(a)+o*Math.cos(a)),m=(r0+r1)/2;return `<path d="M${P(r0,0)}Q${P(m,w)} ${P(r1,0)}Q${P(m,-w)} ${P(r0,0)}Z"/>`};
+const SPIKE=(cx,cy,rb,rt,a,ha)=>{const P=(r,d)=>f1(cx+r*Math.cos(RAD(d)))+' '+f1(cy+r*Math.sin(RAD(d)));return `<path d="M${P(rb,a-ha)}L${P(rt,a)}L${P(rb,a+ha)}Z"/>`};
+const SECT=(cx,cy,r1,r2,a1,a2)=>{const P=(r,d)=>f1(cx+r*Math.cos(RAD(d)))+' '+f1(cy+r*Math.sin(RAD(d)));return `<path d="M${P(r2,a1)}A${r2} ${r2} 0 0 1 ${P(r2,a2)}L${P(r1,a2)}A${r1} ${r1} 0 0 0 ${P(r1,a1)}Z"/>`};
+const MIR=sh=>sh.replace(/^<(\w+)/,'<$1 transform="matrix(-1 0 0 1 400 0)"');
+const DRIP=(x1,x2,y,n,dp)=>{const w=(x2-x1)/n;let d=`M${x1} ${y}H${x2}V${y+16}`;for(let i=0;i<n;i++){const x=x2-i*w;d+=`Q${f1(x-w/2)} ${y+16+dp} ${f1(x-w)} ${y+16}`}return `<path d="${d}Z"/>`};
+const BALLOON=(c,t,W,h,k)=>{const x=v=>f1(c+v*W*k);return `<path d="M${c} ${t}C${x(1.35)} ${t} ${x(1.2)} ${f1(t+.62*h)} ${x(.28)} ${t+h}L${x(-.28)} ${t+h}C${x(-1.2)} ${f1(t+.62*h)} ${x(-1.35)} ${t} ${c} ${t}Z"/>`};
+const FLOWER5=(cx,cy)=>[...[0,1,2,3,4].map(k=>{const a=RAD(k*72-90);return `<circle cx="${f1(cx+19*Math.cos(a))}" cy="${f1(cy+19*Math.sin(a))}" r="16"/>`}),`<circle cx="${cx}" cy="${cy}" r="13"/>`];
+const CITY_B=[[24,150,80],[110,100,92],[208,176,76],[290,128,88]];
+const CITY_W=CITY_B.flatMap(([x,y,w])=>{const o=[];for(let r=y+20;r+28<=300;r+=42){o.push(`<rect x="${x+w/2-32}" y="${r}" width="28" height="28" rx="4"/>`,`<rect x="${x+w/2+4}" y="${r}" width="28" height="28" rx="4"/>`)}return o});
+const PAGES2=[
+ {id:'mandala',name:'il mandala a fiore',r:[BGR,'<circle cx="50" cy="50" r="24"/>','<circle cx="350" cy="50" r="24"/>','<circle cx="50" cy="350" r="24"/>','<circle cx="350" cy="350" r="24"/>',
+   ...Array.from({length:12},(_,k)=>PETAL(200,200,96,178,k*30,64)),'<circle cx="200" cy="200" r="106"/>',
+   ...Array.from({length:12},(_,k)=>PETAL(200,200,50,104,k*30+15,38)),'<circle cx="200" cy="200" r="54"/>',
+   ...Array.from({length:8},(_,k)=>PETAL(200,200,18,52,k*45,28)),'<circle cx="200" cy="200" r="20"/>'],d:''},
+ {id:'stella',name:'il mandala a stella',r:[BGR,
+   ...Array.from({length:8},(_,k)=>SPIKE(200,200,96,150,k*45+22.5,8)),...Array.from({length:8},(_,k)=>SPIKE(200,200,96,184,k*45,15)),
+   ...Array.from({length:8},(_,k)=>SECT(200,200,66,100,k*45,k*45+45)),'<circle cx="200" cy="200" r="66"/>',
+   ...Array.from({length:8},(_,k)=>PETAL(200,200,16,64,k*45+22.5,34)),'<circle cx="200" cy="200" r="18"/>'],d:''},
+ {id:'treno',name:'il trenino',r:[BGR,'<circle cx="330" cy="64" r="28"/>','<circle cx="54" cy="86" r="22"/>','<circle cx="78" cy="122" r="17"/>','<circle cx="96" cy="152" r="15"/>',
+   '<path d="M12 300H388V362Q388 388 362 388H38Q12 388 12 362Z"/>','<rect x="12" y="296" width="376" height="16"/>',
+   '<rect x="52" y="214" width="104" height="66" rx="14"/>','<rect x="112" y="214" width="16" height="66"/>','<path d="M80 216V180H108V216Z"/>','<rect x="72" y="166" width="44" height="16" rx="5"/>',
+   '<rect x="140" y="172" width="74" height="108" rx="6"/>','<rect x="130" y="158" width="94" height="18" rx="6"/>','<rect x="156" y="188" width="42" height="36" rx="6"/>','<circle cx="64" cy="238" r="13"/>',
+   '<rect x="226" y="206" width="74" height="76" rx="8"/>','<rect x="238" y="220" width="50" height="30" rx="6"/>',
+   '<circle cx="326" cy="200" r="15"/>','<circle cx="352" cy="194" r="17"/>','<circle cx="368" cy="202" r="15"/>','<rect x="310" y="210" width="72" height="72" rx="8"/>',
+   ...[[84,18],[124,18],[184,24],[246,14],[282,14],[328,14],[364,14]].map(([x,r])=>`<circle cx="${x}" cy="${r>20?284:290-(r>15?2:0)}" r="${r}"/>`)],
+  d:[84,124,184,246,282,328,364].map((x,i)=>`<circle cx="${x}" cy="${i==2?284:i<2?288:290}" r="4" fill="#22304a" stroke="none"/>`).join('')+'<path d="M214 262H226M300 262H310M40 298v12M100 298v12M160 298v12M220 298v12M280 298v12M340 298v12"/>'},
+ {id:'razzo',name:'il razzo',r:[BGR,STAR(60,70,22,10),STAR(116,160,20,9),STAR(344,214,20,9),STAR(304,354,20,9),STAR(44,226,20,9),
+   '<circle cx="330" cy="92" r="32"/>','<circle cx="320" cy="84" r="13"/>',
+   '<circle cx="84" cy="316" r="40"/>','<path fill-rule="evenodd" clip-rule="evenodd" d="M14 316a70 22 0 1 0 140 0a70 22 0 1 0-140 0ZM34 316a50 10 0 1 0 100 0a50 10 0 1 0-100 0Z"/>',
+   '<path d="M178 270Q200 370 222 270Z"/>','<path d="M188 270Q200 334 212 270Z"/>','<path d="M172 250H228L220 270H180Z"/>',
+   '<path d="M156 196L116 262L156 250Z"/>','<path d="M244 196L284 262L244 250Z"/>','<path d="M200 60Q252 110 246 250H154Q148 110 200 60Z"/>','<path d="M200 60Q230 88 234 124H166Q170 88 200 60Z"/>',
+   '<circle cx="200" cy="164" r="24"/>','<circle cx="200" cy="212" r="14"/>','<rect x="156" y="232" width="88" height="18"/>'],
+  d:'<path d="M200 140v48M176 164h48"/>'},
+ {id:'torta',name:'la torta',r:[BGR,'<path d="M12 300H388V362Q388 388 362 388H38Q12 388 12 362Z"/>','<ellipse cx="54" cy="112" rx="28" ry="34"/>','<ellipse cx="346" cy="106" rx="28" ry="34"/>',
+   ...[0,1,2,3,4].map(i=>`<path d="M${104+i*40} 30L${140+i*40} 30L${122+i*40} 64Z"/>`),
+   '<ellipse cx="200" cy="312" rx="150" ry="22"/>','<rect x="80" y="226" width="240" height="84" rx="10"/>',DRIP(80,320,222,8,22),
+   '<path d="M155 54Q180 84 155 100Q130 84 155 54Z"/>','<path d="M200 46Q225 76 200 92Q175 76 200 46Z"/>','<path d="M245 54Q270 84 245 100Q220 84 245 54Z"/>',
+   '<rect x="146" y="104" width="18" height="60" rx="4"/>','<rect x="191" y="96" width="18" height="68" rx="4"/>','<rect x="236" y="104" width="18" height="60" rx="4"/>',
+   '<rect x="120" y="160" width="160" height="70" rx="10"/>',DRIP(120,280,156,5,20),
+   ...[110,155,200,245,290].map(x=>`<circle cx="${x}" cy="288" r="14"/>`),...[150,200,250].map(x=>`<circle cx="${x}" cy="212" r="13"/>`)],
+  d:'<path d="M96 30Q200 22 304 30M54 146q-8 30 4 60M346 140q8 30-4 60"/>'},
+ {id:'fondale',name:'il fondale del mare',r:[BGR,'<path d="M12 314Q100 292 200 308T388 302V362Q388 388 362 388H38Q12 388 12 362Z"/>',
+   '<path d="M90 316Q100 282 136 286Q166 290 170 316Z"/>','<path d="M36 330C18 290 56 262 38 222C34 214 46 210 50 216C70 258 32 290 52 330Z"/>','<path d="M196 312C178 272 216 244 198 204C194 196 206 192 210 198C230 240 192 272 212 312Z"/>',
+   '<path d="M296 74Q296 30 336 30Q376 30 376 74Q356 66 336 74Q316 66 296 74Z"/>',
+   '<path d="M104 112L72 88V136Z"/>','<ellipse cx="140" cy="112" rx="42" ry="26"/>','<path d="M140 87Q130 112 140 137H156Q146 112 156 89Z"/>',
+   '<path d="M316 176L350 152V200Z"/>','<path d="M248 158Q276 106 306 160Z"/>','<ellipse cx="276" cy="176" rx="46" ry="28"/>','<path d="M266 150Q256 176 266 202H282Q272 176 282 150Z"/>',
+   '<path d="M170 228L196 210V246Z"/>','<ellipse cx="140" cy="228" rx="32" ry="20"/>',
+   '<circle cx="216" cy="96" r="15"/>','<circle cx="236" cy="56" r="13"/>',
+   '<circle cx="232" cy="318" r="15"/>','<circle cx="308" cy="318" r="15"/>','<ellipse cx="270" cy="336" rx="36" ry="21"/>',
+   '<path d="M62 364L34 332Q62 306 90 332Z"/>',STAR(350,350,22,10)],
+  d:EYE(168,106,5)+EYE(252,170,5)+EYE(122,224,4)+EYE(258,302,4)+EYE(282,302,4)+'<path d="M258 306v10M282 306v10M260 340q10 6 20 0M306 74q-6 20 4 40M326 74q-6 20 4 40M346 74q-6 20 4 40M366 74q-6 20 4 40M62 364V334M62 364L46 338M62 364L78 338M180 118q-6 4-10 0"/>'},
+ {id:'mongolfiere',name:'le mongolfiere',r:[BGR,'<circle cx="62" cy="62" r="26"/>',CLOUD(240,226,.7),'<path d="M150 312Q280 232 388 276V330H150Z"/>','<rect x="310" y="276" width="30" height="24"/>','<path d="M304 278L325 256L346 278Z"/>',LOW(322),
+   BALLOON(200,50,86,176,1),BALLOON(200,50,86,176,.55),BALLOON(200,50,86,176,.18),'<rect x="182" y="244" width="36" height="26" rx="4"/>',
+   BALLOON(64,150,44,86,1),BALLOON(64,150,44,86,.55),BALLOON(64,150,44,86,.26),'<rect x="50" y="248" width="28" height="22" rx="3"/>',
+   BALLOON(336,56,38,74,1),BALLOON(336,56,38,74,.55),BALLOON(336,56,38,74,.26),'<rect x="322" y="142" width="28" height="20" rx="3"/>'],
+  d:'<path d="M176 226L184 244M224 226L216 244M52 236L54 248M76 236L74 248M325 130L326 142M347 130L346 142M320 288h12"/>'},
+ {id:'fattoria',name:'la fattoria',r:[BGR,'<circle cx="60" cy="62" r="28"/>',CLOUD(186,76,.7),LOW(300),
+   '<rect x="342" y="214" width="16" height="76"/>','<circle cx="350" cy="184" r="34"/>','<circle cx="332" cy="182" r="13"/>','<circle cx="366" cy="196" r="13"/>','<circle cx="354" cy="160" r="12"/>',
+   '<rect x="252" y="176" width="46" height="150"/>','<path d="M252 178Q275 132 298 178Z"/>',
+   '<path d="M88 330V202L160 150L232 202V330Z"/>','<path d="M74 210L160 134L246 210H224L160 156L96 210Z"/>','<rect x="144" y="176" width="32" height="30" rx="4"/>',
+   '<rect x="124" y="250" width="36" height="80"/>','<rect x="160" y="250" width="36" height="80"/>',
+   '<rect x="294" y="302" width="92" height="12" rx="3"/>','<rect x="294" y="326" width="92" height="12" rx="3"/>','<rect x="302" y="290" width="14" height="54" rx="3"/>','<rect x="330" y="290" width="14" height="54" rx="3"/>','<rect x="358" y="290" width="14" height="54" rx="3"/>',
+   '<circle cx="54" cy="354" r="20"/>','<circle cx="74" cy="328" r="13"/>'],
+  d:'<path d="M124 250L160 330M160 250L124 330M160 250L196 330M196 250L160 330M160 176v30M84 328l-4 6 8 0z M42 352q10 8 20 0M252 220h46M252 270h46"/><circle cx="77" cy="324" r="2.8" fill="#22304a" stroke="none"/>'},
+ {id:'citta',name:'la città',r:[BGR,'<circle cx="340" cy="56" r="26"/>',CLOUD(24,92,.7),
+   ...CITY_B.map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${330-y}"/>`),...CITY_W,'<rect x="144" y="292" width="24" height="38" rx="3"/>','<rect x="234" y="290" width="24" height="40" rx="3"/>',
+   '<path d="M12 330H388V362Q388 388 362 388H38Q12 388 12 362Z"/>',
+   '<path d="M40 372V354Q40 346 50 346H66L82 328H132L148 346H162Q172 346 172 356V372Z"/>','<path d="M90 334H126L138 346H80Z"/>','<circle cx="72" cy="374" r="12"/>','<circle cx="140" cy="374" r="12"/>'],
+  d:'<path d="M200 362h24M250 362h24M300 362h24M350 362h24M334 128v-22M156 100V80"/>'},
+ {id:'farfalla',name:'la farfalla',r:[BGR,'<circle cx="352" cy="52" r="22"/>',LOW(322),
+   '<path d="M194 186C150 80 40 84 54 166C62 214 140 218 194 200Z"/>',MIR('<path d="M194 186C150 80 40 84 54 166C62 214 140 218 194 200Z"/>'),
+   '<path d="M194 206C140 210 76 256 104 298C134 334 186 276 196 222Z"/>',MIR('<path d="M194 206C140 210 76 256 104 298C134 334 186 276 196 222Z"/>'),
+   '<circle cx="106" cy="148" r="24"/>',MIR('<circle cx="106" cy="148" r="24"/>'),'<circle cx="156" cy="180" r="16"/>',MIR('<circle cx="156" cy="180" r="16"/>'),'<circle cx="136" cy="266" r="16"/>',MIR('<circle cx="136" cy="266" r="16"/>'),
+   '<ellipse cx="200" cy="214" rx="11" ry="70"/>','<circle cx="200" cy="134" r="16"/>',...FLOWER5(56,342),...FLOWER5(344,342)],
+  d:'<path d="M194 122Q186 96 170 90M206 122Q214 96 230 90"/><circle cx="170" cy="90" r="5" fill="#22304a" stroke="none"/><circle cx="230" cy="90" r="5" fill="#22304a" stroke="none"/>'}
+];
+PAGES.push(...PAGES2);
 const PAL=[['#ff4b4b','rosso'],['#ff9f1c','arancione'],['#ffd23c','giallo'],['#9be05a','verde chiaro'],['#2fbf5b','verde'],['#6cc8ff','azzurro'],['#2f6fe0','blu'],['#a35ce0','viola'],['#ff8fc0','rosa'],['#a0643c','marrone'],['#9aa3b2','grigio'],['#ffffff','gomma']];
 const artOf=p=>{st.colArt=st.colArt||{};return st.colArt[p.id]=st.colArt[p.id]||{f:{},s:[]}};
 const strokeEl=s=>{const pts=s[2].split(' ');if(pts.length===1)pts.push(pts[0].replace(/^([\d.]+)/,m=>(+m+.1).toFixed(1)));return `<path d="M${pts.join('L')}" stroke="${s[1]}"/>`};
